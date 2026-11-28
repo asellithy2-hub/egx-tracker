@@ -130,6 +130,43 @@ textarea{min-height:64px;resize:vertical}
 @keyframes sp{to{transform:rotate(360deg)}}
 .center{text-align:center;color:var(--dim);padding:40px 0}
 .empty{color:var(--dim);font-size:13.5px;padding:8px 2px}
+/* reports */
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.rep{max-width:560px}
+.rep-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.rep-top h2{margin:0;flex:1}
+.rep-cards{grid-template-columns:1fr 1fr;margin-bottom:14px}
+.rep-cards .kcard .v{font-size:16.5px}
+.rep-sec{margin-bottom:14px}
+.rep-sec h3{font-size:12.5px;color:var(--dim);font-weight:700;margin-bottom:6px;display:flex;gap:8px;align-items:center}
+.rep-sec h3 .cnt{font-weight:600;font-size:11.5px}
+.rtab-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+.rtab{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rtab th{background:var(--card2);color:var(--dim);font-size:11.5px;font-weight:700;padding:8px 10px;text-align:right}
+.rtab td{padding:8px 10px;border-top:1px solid var(--line);text-align:right}
+.rtab td.nm{font-weight:700;white-space:normal;min-width:104px}
+.rtab.trades-tab td:first-child{color:var(--dim)}
+.rep-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;position:sticky;bottom:0;background:var(--card);padding:10px 0 2px}
+.rep-actions .btn{padding:12px 10px}
+.rep-actions .btn[disabled]{opacity:.55}
+.rep-note{line-height:1.7;margin-top:2px}
+/* paper used for PDF export */
+.paper-host{position:fixed;top:0;left:-10000px;width:794px;background:#fff;z-index:-1}
+.paper{width:794px;background:#fff;color:#111827;font-family:'Cairo',sans-serif;font-size:13px;padding:4px 0;box-sizing:border-box}
+.p-head{margin-bottom:10px;border-bottom:2px solid #111827;padding-bottom:8px}
+.p-title{font-size:22px;font-weight:800}
+.p-sub{font-size:12px;color:#4b5563;margin-top:2px}
+.p-h2{font-size:14px;font-weight:800;margin:14px 0 6px}
+.p-h2.p-cont{margin-top:10px}
+.ptab{width:100%;border-collapse:collapse;font-size:12px}
+.ptab th{background:#f3f4f6;border:1px solid #d1d5db;padding:5px 6px;text-align:right;font-weight:700;font-size:11.5px}
+.ptab td{border:1px solid #e5e7eb;padding:5px 6px;text-align:right}
+.pkpi{margin-top:6px}
+.pkpi td{border:1px solid #e5e7eb;padding:8px 10px;width:33.33%}
+.pk{font-size:11px;color:#6b7280}
+.pv{font-size:16px;font-weight:800;margin-top:2px}
+.paper .pos{color:#047857}.paper .neg{color:#b91c1c}.paper .dim{color:#6b7280}
+.p-note{font-size:10.5px;color:#6b7280;line-height:1.7;margin-top:12px;border-top:1px solid #e5e7eb;padding-top:6px}
 </style>
 </head>
 <body>
@@ -151,6 +188,7 @@ textarea{min-height:64px;resize:vertical}
     <span class="dot" id="connDot"></span>
     <h1>متابعة التداول</h1>
     <span class="sp"></span>
+    <button class="hbtn" id="reportsBtn">التقارير</button>
     <button class="hbtn" id="refreshBtn">تحديث</button>
     <button class="hbtn" id="logoutBtn">خروج</button>
   </div>
@@ -196,6 +234,31 @@ textarea{min-height:64px;resize:vertical}
   <button class="fab" id="fab" title="تسجيل عملية">+</button>
 </div>
 
+<div class="modal-bg" id="repBg">
+  <div class="modal rep">
+    <div class="rep-top">
+      <h2>التقارير</h2>
+      <button class="hbtn" id="repClose">إغلاق</button>
+    </div>
+    <div class="chips" id="repPresets">
+      <button type="button" class="chip" data-preset="month">هذا الشهر</button>
+      <button type="button" class="chip" data-preset="3m">آخر ٣ شهور</button>
+      <button type="button" class="chip" data-preset="year">هذه السنة</button>
+      <button type="button" class="chip" data-preset="all">كل الفترة</button>
+    </div>
+    <div class="row" style="grid-template-columns:1fr 1fr">
+      <div class="fld"><label>من تاريخ</label><input type="date" id="repFrom"></div>
+      <div class="fld"><label>إلى تاريخ</label><input type="date" id="repTo"></div>
+    </div>
+    <div class="mnote" id="repHead" style="margin-bottom:8px"></div>
+    <div id="repBody"></div>
+    <div class="rep-actions">
+      <button class="btn" id="repXlsx">تصدير Excel</button>
+      <button class="btn sec" id="repPdf">تصدير PDF</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-bg" id="modalBg">
   <div class="modal">
     <h2>تسجيل عملية</h2>
@@ -226,6 +289,7 @@ textarea{min-height:64px;resize:vertical}
 <script src="config.js"></script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { initReports } from './reports.js';
 
 const SUPABASE_URL = window.EGX_CONFIG.url;
 const SUPABASE_ANON_KEY = window.EGX_CONFIG.key;
@@ -617,6 +681,10 @@ $('exportBtn').addEventListener('click', () => {
   a.download = 'egx-backup-' + today() + '.json';
   a.click();
 });
+
+/* reports */
+const reports = initReports({ computeStats, dayNum, today, getTrades: () => trades });
+$('reportsBtn').addEventListener('click', () => reports.open());
 
 /* service worker */
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
