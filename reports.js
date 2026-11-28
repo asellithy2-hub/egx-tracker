@@ -77,7 +77,7 @@ function periodLabel(rep){
 }
 
 function summaryHTML(rep){
-  const wr = rep.sells ? `${nf(rep.wins)} من ${nf(rep.sells)}` : '—';
+  const wr = rep.sells ? `${nf(rep.wins,0)} من ${nf(rep.sells,0)}` : '—';
   return `<div class="cards rep-cards">
     ${kpi('صافي الربح المحقق', signed(rep.net), tone(rep.net))}
     ${kpi('العائد على التكلفة', rep.roi==null?'—':pct(rep.roi), rep.roi==null?'':tone(rep.roi))}
@@ -96,39 +96,30 @@ function stockTableHTML(rep){
       <td><bdi>${r.avgHold==null?'—':nf(r.avgHold,0)+' يوم'}</bdi></td>
     </tr>`).join('');
   return `<div class="rep-sec"><h3>حسب السهم <span class="cnt">${nf(rep.byStock.length,0)} سهم</span></h3>
-    <div class="rtab-wrap"><table class="rtab">
-      <thead><tr><th>السهم</th><th>عدد العمليات</th><th>صافي الربح</th><th>متوسط مدة الاحتفاظ</th></tr></thead>
+    <div class="rtab-wrap"><table class="rtab compact">
+      <thead><tr><th>السهم</th><th>عمليات</th><th>صافي الربح</th><th>متوسط الاحتفاظ</th></tr></thead>
       <tbody>${rows}</tbody>
     </table></div></div>`;
 }
 
-function tradesTableHTML(rep){
+function tradesListHTML(rep){
   const rows = rep.period.map(t => {
     const sl = t.kind === 'sell' ? rep.psales.find(s => s.id === t.id) : null;
-    return `<tr>
-      <td><bdi>${t.tdate}</bdi></td>
-      <td class="nm">${esc(t.stock)}</td>
-      <td><span class="tt ${t.kind}">${t.kind==='buy'?'شراء':'بيع'}</span></td>
-      <td><bdi>${nf(t.qty,0)}</bdi></td>
-      <td><bdi>${nf(t.price, t.price < 10 ? 3 : 2)}</bdi></td>
-      <td><bdi>${nf(t.fee)}</bdi></td>
-      <td><bdi>${nf(t.price*t.qty)}</bdi></td>
-      <td class="${sl?tone(sl.net):'dim'}"><bdi>${sl?signed(sl.net):'—'}</bdi></td>
-      <td><bdi>${sl?nf(sl.holdDays,0)+' يوم':'—'}</bdi></td>
-    </tr>`;
+    const netTxt = sl ? `<span class="net ${tone(sl.net)}"><bdi>${signed(sl.net)}</bdi></span>` : '';
+    const hold = sl ? ` · مدة <bdi>${nf(sl.holdDays,0)}</bdi> يوم` : '';
+    return `<div class="rep-trow">
+      <div class="r1"><span class="tt ${t.kind}">${t.kind==='buy'?'شراء':'بيع'}</span><span class="st">${esc(t.stock)}</span>${netTxt}</div>
+      <div class="r2"><bdi>${t.tdate}</bdi> · <bdi>${nf(t.qty,0)}</bdi> سهم × <bdi>${nf(t.price, t.price<10?3:2)}</bdi> · عمولة <bdi>${nf(t.fee)}</bdi> · القيمة <bdi>${nf(t.price*t.qty)}</bdi>${hold}</div>
+    </div>`;
   }).join('');
-  return `<div class="rep-sec"><h3>عمليات الفترة <span class="cnt">${nf(rep.period.length,0)} عملية</span></h3>
-    <div class="rtab-wrap"><table class="rtab trades-tab">
-      <thead><tr><th>التاريخ</th><th>السهم</th><th>النوع</th><th>الكمية</th><th>السعر</th><th>العمولة</th><th>القيمة</th><th>صافي الربح</th><th>مدة الاحتفاظ</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table></div></div>`;
+  return `<div class="rep-sec"><h3>عمليات الفترة <span class="cnt">${nf(rep.period.length,0)} عملية</span></h3><div class="rep-list">${rows}</div></div>`;
 }
 
 function reportHTML(rep){
   if (!rep.period.length){
     return `<div class="empty">لا توجد عمليات في الفترة المحددة.</div>`;
   }
-  return `${summaryHTML(rep)}${stockTableHTML(rep)}${tradesTableHTML(rep)}
+  return `${summaryHTML(rep)}${stockTableHTML(rep)}${tradesListHTML(rep)}
   <p class="mnote rep-note">صافي الربح محقق من عمليات البيع في الفترة بطريقة المتوسط المرجح للتكلفة. العائد على التكلفة = صافي الربح ÷ تكلفة الأسهم المبيعة. العائد السنوي المكافئ = العائد على التكلفة × ٣٦٥ ÷ عدد أيام الفترة. نسبة الصفقات الرابحة = عدد عمليات البيع الرابحة ÷ إجمالي عمليات البيع.</p>`;
 }
 
@@ -305,7 +296,7 @@ function paperBlocks(rep){
     rep.byStock.map(r => [esc(r.stock), nf(r.trades,0), nf(r.sells,0), `<span class="${tone(r.net)}">${signed(r.net)}</span>`, r.avgHold==null?'—':nf(r.avgHold,0)+' يوم'])));
 
   const head = ['التاريخ','السهم','النوع','الكمية','السعر','العمولة','القيمة','صافي الربح','مدة الاحتفاظ'];
-  const CH = 14;
+  const CH = 10;
   for (let i = 0; i < rep.period.length; i += CH){
     const part = rep.period.slice(i, i + CH);
     const rows = part.map(t => {
