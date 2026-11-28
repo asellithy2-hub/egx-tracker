@@ -387,7 +387,7 @@ $('loginForm').addEventListener('submit', async e => {
 });
 
 $('logoutBtn').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
-$('refreshBtn').addEventListener('click', () => loadAll().catch(showConnError));
+$('refreshBtn').addEventListener('click', () => loadAll().then(() => setConn(true)).catch(showConnError));
 
 function showConnError(){ setConn(false); }
 function setConn(on){
