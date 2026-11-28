@@ -1,4 +1,4 @@
-const CACHE = 'egx-tracker-v6';
+const CACHE = 'egx-tracker-v7';
 const SHELL = ['./', './index.html', './reports.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
