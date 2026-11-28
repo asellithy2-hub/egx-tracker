@@ -1,4 +1,4 @@
-const CACHE = 'egx-tracker-v1';
+const CACHE = 'egx-tracker-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -21,7 +21,7 @@ self.addEventListener('fetch', e => {
   // app navigations: network first, fall back to cached shell when offline
   if (e.request.mode === 'navigate') {
     e.respondWith(
-      fetch(e.request)
+      fetch(e.request, { cache: 'reload' })
         .then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', cp)); return res; })
         .catch(() => caches.match('./index.html'))
     );
