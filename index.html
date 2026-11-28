@@ -398,17 +398,22 @@ function setConn(on){
 window.addEventListener('online', () => { setConn(true); loadAll().catch(()=>{}); });
 window.addEventListener('offline', () => setConn(false));
 
-sb.auth.onAuthStateChange(async (event, session) => {
-  if (session){
-    userId = session.user.id;
-    showApp();
-    cacheLoad() && render();
-    try { await loadAll(); setConn(true); } catch(e){ setConn(false); if (!cacheLoad()) render(); }
+let channelOn = false;
+async function enter(session){
+  userId = session.user.id;
+  showApp();
+  cacheLoad() && render();
+  try { await loadAll(); setConn(true); } catch(e){ setConn(false); if (!cacheLoad()) render(); }
+  if (!channelOn){
+    channelOn = true;
     sb.channel('egx-sync').on('postgres_changes', {event:'*', schema:'public'}, scheduleLoad).subscribe();
-  } else {
-    showLogin();
   }
+}
+sb.auth.onAuthStateChange((event, session) => {
+  if (session) enter(session);
+  else if (event === 'SIGNED_OUT' || event === 'INITIAL_SESSION') showLogin();
 });
+sb.auth.getSession().then(({ data }) => { if (data.session) enter(data.session); });
 
 /* ---------- interactions ---------- */
 document.querySelectorAll('.sect-h').forEach(b => b.addEventListener('click', () => $(b.dataset.sect).classList.toggle('open')));
