@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>متابعة التداول</title>
+<meta name="theme-color" content="#0d1420">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1420; --card:#16202f; --card2:#1c2940; --line:#26334a;
+  --txt:#eef2f8; --dim:#8d9bb3; --pos:#34d399; --neg:#f87171;
+  --acc:#4f8cff; --gold:#f5c451;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--txt);font-family:'Cairo',system-ui,sans-serif;font-size:15px;line-height:1.55;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:15px;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;outline:none}
+input:focus,textarea:focus{border-color:var(--acc)}
+input[type=date]{direction:ltr;text-align:left}
+.num{direction:ltr;text-align:left}
+.wrap{max-width:920px;margin:0 auto;padding:14px 14px 110px}
+/* header */
+.top{display:flex;align-items:center;gap:10px;padding:6px 2px 14px}
+.top h1{font-size:19px;font-weight:800}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--pos);display:inline-block}
+.dot.off{background:var(--neg)}
+.top .sp{flex:1}
+.hbtn{color:var(--dim);font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:9px}
+.hbtn:active{background:var(--card2)}
+/* dashboard cards */
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+@media(min-width:700px){.cards{grid-template-columns:repeat(3,1fr)}}
+.kcard{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kcard .k{font-size:12px;color:var(--dim);font-weight:600}
+.kcard .v{font-size:20px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.kcard .s{font-size:12px;color:var(--dim);margin-top:1px}
+.kcard.hero{grid-column:1/-1;background:linear-gradient(135deg,#1d2c4d,#16202f);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.kcard.hero .v{font-size:30px}
+.kcard.portfolio{grid-column:1/-1;background:linear-gradient(135deg,#153a36,#16202f);border-color:#28554d}
+.kcard.portfolio .v{font-size:30px}
+.portfolio-parts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.portfolio-part{border-top:1px solid rgba(255,255,255,.10);padding-top:6px;min-width:0}
+.portfolio-part .k{font-size:11px}
+.portfolio-part .v{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.dim{color:var(--dim)}
+/* sections */
+.sect{margin-bottom:14px}
+.sect-h{display:flex;align-items:center;gap:8px;width:100%;padding:12px 4px;font-size:16px;font-weight:700;text-align:right}
+.sect-h .cnt{font-size:12px;color:var(--dim);font-weight:600}
+.sect-h .chev{margin-inline-start:auto;color:var(--dim);transition:transform .2s;font-size:13px}
+.sect.open .chev{transform:rotate(180deg)}
+.sect-b{display:none}
+.sect.open .sect-b{display:block}
+/* stock card */
+.stock{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.stock-h{display:flex;align-items:center;gap:9px;width:100%;padding:13px 14px;text-align:right}
+.stock-h .nm{font-weight:700;font-size:15px;line-height:1.3}
+.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.badge.open{background:#123524;color:var(--pos)}
+.badge.closed{background:#3a1d22;color:var(--neg)}
+.stock-h .pf{margin-inline-start:auto;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stock-h .chev{color:var(--dim);font-size:12px;transition:transform .2s}
+.stock.open .chev{transform:rotate(180deg)}
+.stock-b{display:none;border-top:1px solid var(--line);padding:12px 14px}
+.stock.open .stock-b{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;margin-bottom:10px}
+.fact .k{font-size:11.5px;color:var(--dim)}
+.fact .v{font-size:14.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.fld{margin-bottom:10px}
+.fld label{display:block;font-size:12px;color:var(--dim);margin-bottom:4px;font-weight:600}
+textarea{min-height:64px;resize:vertical}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;padding:11px 18px;font-size:15px;font-weight:700;background:var(--acc);color:#fff;width:100%}
+.btn:active{opacity:.85}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.ghost{background:none;color:var(--dim);width:auto;padding:6px 10px;font-size:13px}
+.btn.danger{background:none;color:var(--neg);width:auto;padding:6px 10px;font-size:13px;border:1px solid transparent}
+/* FAB */
+.fab{position:fixed;bottom:22px;inset-inline-start:18px;width:58px;height:58px;border-radius:50%;background:var(--acc);color:#fff;font-size:30px;font-weight:400;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(79,140,255,.4);z-index:40;line-height:1;padding-bottom:4px}
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(4,8,16,.7);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.modal-bg.show{display:flex}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.modal-bg{align-items:center}.modal{border-radius:18px;max-height:85vh}}
+.modal h2{font-size:17px;margin-bottom:12px}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;padding:8px;border-radius:8px;font-weight:700;font-size:14.5px;color:var(--dim)}
+.seg button.on.buy{background:#123524;color:var(--pos)}
+.seg button.on.sell{background:#3a1d22;color:var(--neg)}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{font-size:12px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:4px 11px;color:var(--dim)}
+.mnote{font-size:12.5px;color:var(--dim);margin-top:8px}
+/* sell action + per-trade rows */
+.btn.sellact{background:#a8324a;margin-bottom:12px;flex-wrap:wrap;gap:2px 8px;padding:10px 16px}
+.btn.sellact .s{font-weight:600;font-size:11.5px;opacity:.85}
+.trades{margin-top:6px;border-top:1px dashed var(--line);padding-top:10px}
+.trades h3{font-size:12px;color:var(--dim);font-weight:700;margin-bottom:4px}
+.trow{padding:7px 0;border-bottom:1px solid var(--line)}
+.trow:last-child{border-bottom:none}
+.trow .th{display:flex;align-items:center;gap:7px;font-size:13px;font-variant-numeric:tabular-nums}
+.trow .th bdi{color:var(--dim);font-size:12px}
+.trow .th .net{margin-inline-start:auto;font-weight:800}
+.trow .td{color:var(--dim);font-size:11.5px;margin-top:2px;font-variant-numeric:tabular-nums}
+.trow .td.calc{color:var(--txt)}
+/* log rows */
+.lrow{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+.lrow:last-child{border-bottom:none}
+.tt{font-size:11px;font-weight:800;padding:1px 7px;border-radius:6px;flex-shrink:0}
+.tt.buy{background:#123524;color:var(--pos)}
+.tt.sell{background:#3a1d22;color:var(--neg)}
+.lrow .what{flex:1;min-width:0}
+.lrow .what .n{font-weight:700}
+.lrow .what .d{color:var(--dim);font-size:12px;font-variant-numeric:tabular-nums}
+.msg{border-radius:10px;padding:9px 12px;font-size:13.5px;margin-top:10px}
+.msg.ok{background:#123524;color:var(--pos)}
+.msg.err{background:#3a1d22;color:var(--neg)}
+.banner{background:#3a2f14;color:var(--gold);border:1px solid #57481f;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+/* login */
+.login{max-width:380px;margin:12vh auto 0;padding:0 20px;text-align:center}
+.login .logo{width:72px;height:72px;border-radius:18px;margin-bottom:14px}
+.login h1{font-size:21px;margin-bottom:4px}
+.login p{color:var(--dim);font-size:13.5px;margin-bottom:20px}
+.login form{text-align:right;display:grid;gap:10px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.center{text-align:center;color:var(--dim);padding:40px 0}
+.empty{color:var(--dim);font-size:13.5px;padding:8px 2px}
+/* reports */
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.rep{max-width:560px}
+.rep-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.rep-top h2{margin:0;flex:1}
+.rep-cards{grid-template-columns:1fr 1fr;margin-bottom:14px}
+.rep-cards .kcard .v{font-size:16.5px}
+.rep-sec{margin-bottom:14px}
+.rep-sec h3{font-size:12.5px;color:var(--dim);font-weight:700;margin-bottom:6px;display:flex;gap:8px;align-items:center}
+.rep-sec h3 .cnt{font-weight:600;font-size:11.5px}
+.rtab-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+.rtab{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rtab th{background:var(--card2);color:var(--dim);font-size:11.5px;font-weight:700;padding:8px 10px;text-align:right}
+.rtab td{padding:8px 10px;border-top:1px solid var(--line);text-align:right}
+.rtab td.nm{font-weight:700;white-space:normal;min-width:104px}
+.rtab.compact th,.rtab.compact td{padding:7px 7px}
+.rtab.compact td.nm{min-width:92px}
+.rep-list{border:1px solid var(--line);border-radius:12px;padding:2px 12px;background:var(--card)}
+.rep-trow{padding:9px 0;border-bottom:1px solid var(--line)}
+.rep-trow:last-child{border-bottom:none}
+.rep-trow .r1{display:flex;align-items:center;gap:7px;font-size:13.5px}
+.rep-trow .r1 .st{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rep-trow .r1 .net{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rep-trow .r2{color:var(--dim);font-size:11.5px;margin-top:3px;font-variant-numeric:tabular-nums;line-height:1.7}
+.rep-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;position:sticky;bottom:0;background:var(--card);padding:10px 0 2px}
+.rep-actions .btn{padding:12px 10px}
+.rep-actions .btn[disabled]{opacity:.55}
+.rep-note{line-height:1.7;margin-top:2px}
+/* paper used for PDF export */
+.paper-host{position:fixed;top:0;left:-10000px;width:794px;background:#fff;z-index:-1}
+.paper{width:794px;background:#fff;color:#111827;font-family:'Cairo',sans-serif;font-size:13px;padding:4px 0;box-sizing:border-box}
+.p-head{margin-bottom:10px;border-bottom:2px solid #111827;padding-bottom:8px}
+.p-title{font-size:22px;font-weight:800}
+.p-sub{font-size:12px;color:#4b5563;margin-top:2px}
+.p-h2{font-size:14px;font-weight:800;margin:14px 0 6px}
+.p-h2.p-cont{margin-top:10px}
+.ptab{width:100%;border-collapse:collapse;font-size:12px}
+.ptab th{background:#f3f4f6;border:1px solid #d1d5db;padding:5px 6px;text-align:right;font-weight:700;font-size:11.5px}
+.ptab td{border:1px solid #e5e7eb;padding:5px 6px;text-align:right}
+.pkpi{margin-top:6px}
+.pkpi td{border:1px solid #e5e7eb;padding:8px 10px;width:33.33%}
+.pk{font-size:11px;color:#6b7280}
+.pv{font-size:16px;font-weight:800;margin-top:2px}
+.paper .pos{color:#047857}.paper .neg{color:#b91c1c}.paper .dim{color:#6b7280}
+.p-note{font-size:10.5px;color:#6b7280;line-height:1.7;margin-top:12px;border-top:1px solid #e5e7eb;padding-top:6px}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login" hidden>
+  <img class="logo" src="icon-192.png" alt="">
+  <h1>متابعة التداول</h1>
+  <p>محفظتك في البورصة المصرية، متزامنة على كل أجهزتك</p>
+  <form id="loginForm">
+    <div class="fld"><label>البريد الإلكتروني</label><input id="lEmail" type="email" dir="ltr" required autocomplete="username"></div>
+    <div class="fld"><label>كلمة المرور</label><input id="lPass" type="password" dir="ltr" required autocomplete="current-password"></div>
+    <button class="btn" id="lBtn" type="submit">دخول</button>
+    <div id="lMsg"></div>
+  </form>
+</div>
+
+<div id="appView" class="wrap" hidden>
+  <div class="top">
+    <span class="dot" id="connDot"></span>
+    <h1>متابعة التداول</h1>
+    <span class="sp"></span>
+    <button class="hbtn" id="reportsBtn">التقارير</button>
+    <button class="hbtn" id="refreshBtn">تحديث</button>
+    <button class="hbtn" id="logoutBtn">خروج</button>
+  </div>
+  <div id="offBanner" class="banner" hidden>لا يوجد اتصال بالإنترنت. تعرض آخر بيانات محفوظة، والتعديل متوقف حتى يعود الاتصال.</div>
+
+  <div class="cards" id="cards"></div>
+
+  <div class="sect open" id="sectOpen">
+    <button class="sect-h" data-sect="sectOpen">الأسهم المفتوحة <span class="cnt" id="openCnt"></span><span class="chev">▼</span></button>
+    <div class="sect-b" id="openList"></div>
+  </div>
+
+  <div class="sect" id="sectClosed">
+    <button class="sect-h" data-sect="sectClosed">الأسهم المغلقة <span class="cnt" id="closedCnt"></span><span class="chev">▼</span></button>
+    <div class="sect-b" id="closedList"></div>
+  </div>
+
+  <div class="sect" id="sectLog">
+    <button class="sect-h" data-sect="sectLog">سجل العمليات <span class="cnt" id="logCnt"></span><span class="chev">▼</span></button>
+    <div class="sect-b" id="logList"></div>
+  </div>
+
+  <div class="sect" id="sectDep">
+    <button class="sect-h" data-sect="sectDep">الإيداعات <span class="cnt" id="depCnt"></span><span class="chev">▼</span></button>
+    <div class="sect-b">
+      <div id="depList"></div>
+      <div class="row" style="grid-template-columns:1fr 1fr;margin:10px 0">
+        <div class="fld"><label>التاريخ</label><input type="date" id="dDate"></div>
+        <div class="fld"><label>المبلغ (ج.م)</label><input class="num" inputmode="decimal" id="dAmt" placeholder="0"></div>
+      </div>
+      <button class="btn sec" id="addDepBtn">أضف إيداع</button>
+    </div>
+  </div>
+
+  <div class="sect" id="sectBackup">
+    <button class="sect-h" data-sect="sectBackup">النسخ الاحتياطي <span class="chev">▼</span></button>
+    <div class="sect-b">
+      <p class="mnote" style="margin-bottom:10px">نزّل ملف بكل بياناتك (عمليات، إيداعات، ملاحظات، أسعار) واحتفظ به في مكان آمن.</p>
+      <button class="btn sec" id="exportBtn">تنزيل نسخة احتياطية</button>
+    </div>
+  </div>
+
+  <button class="fab" id="fab" title="تسجيل عملية">+</button>
+</div>
+
+<div class="modal-bg" id="repBg">
+  <div class="modal rep">
+    <div class="rep-top">
+      <h2>التقارير</h2>
+      <button class="hbtn" id="repClose">إغلاق</button>
+    </div>
+    <div class="chips" id="repPresets">
+      <button type="button" class="chip" data-preset="month">هذا الشهر</button>
+      <button type="button" class="chip" data-preset="3m">آخر ٣ شهور</button>
+      <button type="button" class="chip" data-preset="year">هذه السنة</button>
+      <button type="button" class="chip" data-preset="all">كل الفترة</button>
+    </div>
+    <div class="row" style="grid-template-columns:1fr 1fr">
+      <div class="fld"><label>من تاريخ</label><input type="date" id="repFrom"></div>
+      <div class="fld"><label>إلى تاريخ</label><input type="date" id="repTo"></div>
+    </div>
+    <div class="mnote" id="repHead" style="margin-bottom:8px"></div>
+    <div id="repBody"></div>
+    <div class="rep-actions">
+      <button class="btn" id="repXlsx">تصدير Excel</button>
+      <button class="btn sec" id="repPdf">تصدير PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h2>تسجيل عملية</h2>
+    <div class="seg">
+      <button type="button" id="kBuy" class="on buy">شراء</button>
+      <button type="button" id="kSell" class="sell">بيع</button>
+    </div>
+    <div class="fld">
+      <label>السهم</label>
+      <input id="tStock" list="namesList" placeholder="اكتب الاسم أو اختر من القائمة">
+      <datalist id="namesList"></datalist>
+    </div>
+    <div class="chips" id="stockChips"></div>
+    <div class="fld"><label>التاريخ</label><input type="date" id="tDate"></div>
+    <div class="row">
+      <div class="fld"><label>السعر</label><input class="num" inputmode="decimal" id="tPrice" placeholder="0.00"></div>
+      <div class="fld"><label>الكمية</label><input class="num" inputmode="decimal" id="tQty" placeholder="0"></div>
+      <div class="fld"><label>العمولة</label><input class="num" inputmode="decimal" id="tFee" placeholder="0.00"></div>
+    </div>
+    <div class="mnote" id="tHint"></div>
+    <button class="btn" id="saveTradeBtn">سجّل العملية</button>
+    <p class="mnote">متوسط سعر الشراء يشمل عمولة الشراء. عند البيع، الربح يُحسب على المتوسط وتُخصم عمولة البيع.</p>
+    <div id="tMsg"></div>
+    <button class="btn ghost" id="closeModal" style="width:100%;margin-top:6px">إلغاء</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { initReports } from './reports.js';
+
+const SUPABASE_URL = window.EGX_CONFIG.url;
+const SUPABASE_ANON_KEY = window.EGX_CONFIG.key;
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf = (n, d=2) => Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const money = n => nf(n) + ' ج.م';
+const signed = n => (n>0?'+':n<0?'-':'') + nf(Math.abs(n)) + ' ج.م';
+const pct = n => (n>0?'+':n<0?'-':'') + nf(Math.abs(n*100)) + '%';
+const tone = n => n>0?'pos':n<0?'neg':'dim';
+const today = () => new Date().toISOString().slice(0,10);
+
+let trades = [], deposits = [], meta = {};   // meta[stock] = {buy, exit, price}
+let online = navigator.onLine;
+let userId = null;
+
+/* ---------- compute (same logic as v1) ---------- */
+function dayNum(d){ return Date.parse(d + 'T00:00:00Z') / 86400000; }
+
+function computeStats(list){
+  const order = [...list].sort((a,b)=> a.tdate.localeCompare(b.tdate) || (a.kind===b.kind ? 0 : a.kind==='buy' ? -1 : 1));
+  const map = new Map(); let error = null; const sales = {};
+  for (const t of order){
+    const s = map.get(t.stock) ?? {stock:t.stock, qty:0, cost:0, avg:0, invested:0, realized:0, fees:0, firstBuy:'', lastSell:'', sells:0, dateWeight:0, holdDays:0, holdLots:[], trades:[], sellList:[]};
+    s.fees += t.fee;
+    s.trades.push(t);
+    if (t.kind === 'buy'){
+      const c = t.price*t.qty + t.fee; s.cost += c; s.invested += c; s.qty += t.qty;
+      s.dateWeight += t.qty * dayNum(t.tdate);
+      s.holdLots.push({date:t.tdate, qty:t.qty});
+      if (!s.firstBuy) s.firstBuy = t.tdate;
+    } else {
+      if (t.qty > s.qty + 1e-9) error = `عملية بيع ${t.stock} بتاريخ ${t.tdate} أكبر من الكمية المملوكة`;
+      const q = Math.min(t.qty, s.qty);
+      const avg = s.qty > 0 ? s.cost/s.qty : 0;
+      const costBasis = avg*q;
+      const net = t.price*q - t.fee - costBasis;
+      const avgBuyDay = s.qty > 0 ? s.dateWeight/s.qty : dayNum(t.tdate);
+      const oldestSoldBuyDate = s.holdLots.length ? s.holdLots[0].date : t.tdate;
+      let holdQty = q;
+      while (holdQty > 1e-9 && s.holdLots.length){
+        const lot = s.holdLots[0];
+        const used = Math.min(holdQty, lot.qty);
+        holdQty -= used; lot.qty -= used;
+        if (lot.qty < 1e-9) s.holdLots.shift();
+      }
+      const holdDays = Math.max(0, Math.round(dayNum(t.tdate) - dayNum(oldestSoldBuyDate)));
+      const sale = {id:t.id, qty:q, price:t.price, fee:t.fee, proceeds:t.price*q, cost:costBasis, net, pct: costBasis>0 ? net/costBasis : null, holdDays, date:t.tdate};
+      sales[t.id] = sale;
+      s.sellList.push(sale);
+      s.realized += net; s.cost -= costBasis; s.dateWeight -= avgBuyDay*q; s.qty -= q;
+      s.sells += 1; s.lastSell = t.tdate; s.holdDays += holdDays;
+      if (s.qty < 1e-9){ s.qty = 0; s.cost = 0; s.dateWeight = 0; }
+    }
+    s.avg = s.qty > 0 ? s.cost/s.qty : 0;
+    map.set(t.stock, s);
+  }
+  return { stats: [...map.values()], error, sales };
+}
+
+/* ---------- data ---------- */
+function cacheSave(){
+  try{ localStorage.setItem('egx.cache', JSON.stringify({trades, deposits, meta})); }catch(e){}
+}
+function cacheLoad(){
+  try{
+    const c = JSON.parse(localStorage.getItem('egx.cache') || 'null');
+    if (c){ trades = c.trades||[]; deposits = c.deposits||[]; meta = c.meta||{}; return true; }
+  }catch(e){}
+  return false;
+}
+
+async function loadAll(){
+  const [t, d, m] = await Promise.all([
+    sb.from('trades').select('*'),
+    sb.from('deposits').select('*'),
+    sb.from('stock_meta').select('*')
+  ]);
+  if (t.error || d.error || m.error) throw (t.error || d.error || m.error);
+  trades = t.data.map(r => ({id:r.id, stock:r.stock, kind:r.kind, tdate:r.tdate, price:+r.price, qty:+r.qty, fee:+r.fee}));
+  deposits = d.data.map(r => ({id:r.id, ddate:r.ddate, amount:+r.amount}));
+  meta = {};
+  for (const r of m.data) meta[r.stock] = { buy: r.buy_note||'', exit: r.exit_note||'', price: r.current_price ?? null };
+  cacheSave();
+  render();
+}
+
+let loadTimer = null;
+function scheduleLoad(){ clearTimeout(loadTimer); loadTimer = setTimeout(() => loadAll().catch(()=>{}), 400); }
+
+/* ---------- rendering ---------- */
+function kcard(k, v, cls='', s=''){
+  return `<div class="kcard"><div class="k">${k}</div><div class="v ${cls}">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`;
+}
+
+let salesMap = {}, statsByStock = {};
+
+function tradeRowHTML(t){
+  if (t.kind === 'buy'){
+    const tot = t.price*t.qty + t.fee;
+    return `<div class="trow">
+      <div class="th"><span class="tt buy">شراء</span><bdi>${t.tdate}</bdi><span class="net">${money(tot)}</span></div>
+      <div class="td"><bdi>${nf(t.qty,0)}</bdi> سهم × <bdi>${nf(t.price,3)}</bdi> · عمولة <bdi>${nf(t.fee)}</bdi></div>
+    </div>`;
+  }
+  const sl = salesMap[t.id] || null;
+  const net = sl ? sl.net : null;
+  return `<div class="trow">
+    <div class="th"><span class="tt sell">بيع</span><bdi>${t.tdate}</bdi><span class="net ${net===null?'':tone(net)}">${net===null?'—':signed(net)}</span></div>
+    <div class="td"><bdi>${nf(t.qty,0)}</bdi> سهم × <bdi>${nf(t.price)}</bdi> · عمولة بيع <bdi>${nf(t.fee)}</bdi> · قيمة البيع <bdi>${nf(sl?sl.proceeds:t.price*t.qty)}</bdi></div>
+    <div class="td calc">مدة الاحتفاظ <bdi>${sl?sl.holdDays:0}</bdi> يوم · نسبة الربح <span class="${net===null?'':tone(net)}">${sl&&sl.pct!=null?pct(sl.pct):'—'}</span> · تكلفة البيع <bdi>${nf(sl?sl.cost:0)}</bdi></div>
+  </div>`;
+}
+
+function stockCard(s, open){
+  const m = meta[s.stock] || {buy:'', exit:'', price:null};
+  const cur = m.price;
+  const hasCur = open && cur != null && cur > 0;
+  const unreal = hasCur ? cur*s.qty - s.cost : 0;
+  const total = s.realized + unreal;
+  const perf = s.invested > 0 && (!open || hasCur) ? total/s.invested : null;
+  const lastSale = s.sellList.length ? s.sellList[s.sellList.length-1] : null;
+  const avgHold = s.sells ? Math.round(s.holdDays/s.sells) : 0;
+  const facts = open
+    ? `<div class="fact"><div class="k">الكمية الحالية</div><div class="v">${nf(s.qty,0)} سهم</div></div>
+       <div class="fact"><div class="k">متوسط سعر الشراء</div><div class="v">${nf(s.avg,3)} ج.م</div></div>
+       <div class="fact"><div class="k">إجمالي ما اشتريته</div><div class="v">${money(s.invested)}</div></div>
+       <div class="fact"><div class="k">الربح المحقق</div><div class="v ${s.sells?tone(s.realized):''}">${s.sells? signed(s.realized) : 'لا يوجد بيع بعد'}</div></div>
+       <div class="fact"><div class="k">الربح غير المحقق</div><div class="v ${hasCur?tone(unreal):''}">${hasCur? signed(unreal) : 'أدخل السعر الحالي'}</div></div>
+       <div class="fact"><div class="k">الأداء</div><div class="v ${perf===null?'':tone(perf)}">${perf===null?'أدخل السعر الحالي': pct(perf)+' ('+signed(total)+')'}</div></div>`
+    : `<div class="fact"><div class="k">آخر سعر بيع</div><div class="v">${lastSale? nf(lastSale.price)+' ج.م':'—'}</div></div>
+       <div class="fact"><div class="k">تاريخ آخر بيع</div><div class="v"><bdi>${lastSale? lastSale.date:'—'}</bdi></div></div>
+       <div class="fact"><div class="k">صافي الربح</div><div class="v ${tone(s.realized)}">${signed(s.realized)}</div></div>
+       <div class="fact"><div class="k">إجمالي ما اشتريته</div><div class="v">${money(s.invested)}</div></div>
+       <div class="fact"><div class="k">إجمالي العمولات</div><div class="v">${money(s.fees)}</div></div>
+       <div class="fact"><div class="k">متوسط مدة الاحتفاظ</div><div class="v">${avgHold} يوم</div></div>`;
+  return `<div class="stock" data-stock="${esc(s.stock)}">
+    <button class="stock-h" data-toggle>
+      <span class="nm">${esc(s.stock)}</span>
+      <span class="badge ${open?'open':'closed'}">${open?'مفتوح':'مغلق'}</span>
+      <span class="pf ${perf===null?'dim':tone(perf)}">${perf===null?'—':pct(perf)}</span>
+      <span class="chev">▼</span>
+    </button>
+    <div class="stock-b">
+      ${open? `<button class="btn sellact" data-sell="${esc(s.stock)}">تسجيل بيع <span class="s">سعر البيع والتاريخ والعمولة</span></button>`:''}
+      <div class="grid2">${facts}</div>
+      ${open? `<div class="fld"><label>السعر الحالي للسهم</label><input class="num priceIn" inputmode="decimal" placeholder="مثال: 85.5" data-stock="${esc(s.stock)}" value="${cur!=null? cur : ''}"></div>`:''}
+      <div class="fld"><label>ملاحظات الشراء (الدعم، وقف الخسارة، السبب)</label><textarea data-note="buy" data-stock="${esc(s.stock)}">${esc(m.buy)}</textarea></div>
+      <div class="fld"><label>ملاحظات الخروج</label><textarea data-note="exit" data-stock="${esc(s.stock)}">${esc(m.exit)}</textarea></div>
+      <div class="trades"><h3>عمليات السهم (${s.trades.length})</h3>${[...s.trades].reverse().map(tradeRowHTML).join('')}</div>
+    </div>
+  </div>`;
+}
+
+function render(){
+  const { stats, sales } = computeStats(trades);
+  salesMap = sales; statsByStock = {};
+  for (const st of stats) statsByStock[st.stock] = st;
+  const openStats = stats.filter(s => s.qty > 0);
+  const closedStats = stats.filter(s => s.qty === 0).sort((a,b)=> b.lastSell.localeCompare(a.lastSell));
+
+  const realized = stats.reduce((a,s)=> a+s.realized, 0);
+  let unreal = 0, openCost = 0, openValue = 0, missing = 0;
+  for (const s of openStats){
+    const cur = meta[s.stock]?.price;
+    openCost += s.cost;
+    if (cur != null && cur > 0){ unreal += cur*s.qty - s.cost; openValue += cur*s.qty; }
+    else { missing += 1; openValue += s.cost; }
+  }
+  const deposited = deposits.reduce((a,d)=> a+d.amount, 0);
+  const cash = deposited + trades.reduce((sum,t)=>sum + (t.kind === 'sell' ? t.price*t.qty - t.fee : -(t.price*t.qty + t.fee)), 0);
+  const portfolioValue = cash + openCost;
+  const totalPL = realized + unreal;
+  const roi = deposited > 0 ? pct(totalPL/deposited) : '—';
+  const unrealTxt = missing === openStats.length && openStats.length > 0 ? 'أدخل الأسعار' : signed(unreal);
+
+  $('cards').innerHTML = `
+    <div class="kcard portfolio"><div class="k">قيمة المحفظة</div><div class="v">${money(portfolioValue)}</div><div class="portfolio-parts"><div class="portfolio-part"><div class="k">السيولة</div><div class="v">${money(cash)}</div></div><div class="portfolio-part"><div class="k">المستثمر في أسهم مفتوحة</div><div class="v">${money(openCost)}</div></div></div></div>
+    <div class="kcard hero"><div><div class="k">إجمالي الربح والخسارة</div><div class="v ${tone(totalPL)}">${signed(totalPL)}</div><div class="s">العائد على المودع: ${roi}</div></div></div>
+    ${kcard('الربح المحقق', signed(realized), tone(realized))}
+    ${kcard('غير المحقق', unrealTxt, missing===openStats.length&&openStats.length?'dim':tone(unreal))}
+    ${kcard('قيمة الأسهم المفتوحة', money(openValue), '', 'التكلفة: '+money(openCost))}
+    ${kcard('إجمالي المودع', money(deposited))}
+    ${kcard('عدد العمليات', String(trades.length), '', openStats.length+' سهم مفتوح')}`;
+
+  $('openCnt').textContent = openStats.length;
+  $('closedCnt').textContent = closedStats.length;
+  $('logCnt').textContent = trades.length;
+  $('depCnt').textContent = deposits.length;
+
+  $('openList').innerHTML = openStats.length ? openStats.map(s => stockCard(s, true)).join('') : '<div class="empty">لا توجد أسهم مفتوحة حاليا.</div>';
+  $('closedList').innerHTML = closedStats.length ? closedStats.map(s => stockCard(s, false)).join('') : '<div class="empty">لا توجد أسهم مغلقة.</div>';
+
+  const sorted = [...trades].sort((a,b)=> b.tdate.localeCompare(a.tdate));
+  $('logList').innerHTML = sorted.map(t => {
+    const sl = sales[t.id];
+    return `
+    <div class="lrow">
+      <span class="tt ${t.kind}">${t.kind==='buy'?'شراء':'بيع'}</span>
+      <div class="what"><div class="n">${esc(t.stock)}</div>
+      <div class="d"><bdi>${t.tdate}</bdi> · <bdi>${nf(t.qty,0)}</bdi> سهم بسعر <bdi>${nf(t.price)}</bdi> · عمولة <bdi>${nf(t.fee)}</bdi></div>
+      ${sl? `<div class="d">مدة الاحتفاظ <bdi>${sl.holdDays}</bdi> يوم · صافي <span class="${tone(sl.net)}">${signed(sl.net)}${sl.pct!=null?' ('+pct(sl.pct)+')':''}</span></div>`:''}
+      </div>
+      <button class="btn danger" data-del="${esc(t.id)}">حذف</button>
+    </div>`;}).join('');
+
+  $('depList').innerHTML = [...deposits].sort((a,b)=> b.ddate.localeCompare(a.ddate)).map(d => `
+    <div class="lrow">
+      <div class="what"><div class="n">${money(d.amount)}</div><div class="d"><bdi>${d.ddate}</bdi></div></div>
+      <button class="btn danger" data-deldep="${esc(d.id)}">حذف</button>
+    </div>`).join('');
+
+  $('namesList').innerHTML = [...new Set(trades.map(t=>t.stock))].map(n => `<option value="${esc(n)}">`).join('');
+  $('stockChips').innerHTML = openStats.map(s => `<button type="button" class="chip" data-chip="${esc(s.stock)}">${esc(s.stock)}</button>`).join('');
+}
+
+/* ---------- auth & boot ---------- */
+function showLogin(){ $('loginView').hidden = false; $('appView').hidden = true; }
+function showApp(){ $('loginView').hidden = true; $('appView').hidden = false; }
+
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('lBtn').innerHTML = '<span class="spin"></span> جاري الدخول';
+  $('lMsg').innerHTML = '';
+  const { error } = await sb.auth.signInWithPassword({ email: $('lEmail').value.trim(), password: $('lPass').value });
+  $('lBtn').textContent = 'دخول';
+  if (error) $('lMsg').innerHTML = '<div class="msg err">بيانات الدخول غير صحيحة. تأكد من البريد وكلمة المرور.</div>';
+});
+
+$('logoutBtn').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
+$('refreshBtn').addEventListener('click', () => loadAll().then(() => setConn(true)).catch(showConnError));
+
+function showConnError(){ setConn(false); }
+function setConn(on){
+  online = on;
+  $('connDot').className = 'dot' + (on ? '' : ' off');
+  $('offBanner').hidden = on;
+}
+window.addEventListener('online', () => { setConn(true); loadAll().catch(()=>{}); });
+window.addEventListener('offline', () => setConn(false));
+
+let channelOn = false;
+async function enter(session){
+  userId = session.user.id;
+  showApp();
+  cacheLoad() && render();
+  try { await loadAll(); setConn(true); } catch(e){ setConn(false); if (!cacheLoad()) render(); }
+  if (!channelOn){
+    channelOn = true;
+    sb.channel('egx-sync').on('postgres_changes', {event:'*', schema:'public'}, scheduleLoad).subscribe();
+  }
+}
+sb.auth.onAuthStateChange((event, session) => {
+  if (session) enter(session);
+  else if (event === 'SIGNED_OUT' || event === 'INITIAL_SESSION') showLogin();
+});
+sb.auth.getSession().then(({ data }) => { if (data.session) enter(data.session); });
+
+/* ---------- interactions ---------- */
+document.querySelectorAll('.sect-h').forEach(b => b.addEventListener('click', () => $(b.dataset.sect).classList.toggle('open')));
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-toggle]');
+  if (t){ t.closest('.stock').classList.toggle('open'); }
+  const chip = e.target.closest('[data-chip]');
+  if (chip){ $('tStock').value = chip.dataset.chip; updateHint(); }
+  const sellBtn = e.target.closest('[data-sell]');
+  if (sellBtn){ openTradeModal(sellBtn.dataset.sell, 'sell'); }
+  const del = e.target.closest('[data-del]');
+  if (del){ delTrade(del.dataset.del, del); }
+  const dd = e.target.closest('[data-deldep]');
+  if (dd){ delDeposit(dd.dataset.deldep); }
+});
+
+/* notes & prices, debounced save */
+const saveTimers = {};
+async function saveMeta(stock){
+  const m = meta[stock] || {buy:'', exit:'', price:null};
+  const { error } = await sb.from('stock_meta').upsert({ stock, buy_note: m.buy, exit_note: m.exit, current_price: m.price }, { onConflict: 'stock' });
+  if (error) setConn(false);
+}
+document.addEventListener('input', e => {
+  const ta = e.target.closest('[data-note]');
+  if (ta){
+    const st = ta.dataset.stock, k = ta.dataset.note;
+    meta[st] = meta[st] || {buy:'', exit:'', price:null};
+    meta[st][k] = ta.value;
+    cacheSave();
+    clearTimeout(saveTimers['n'+st]); saveTimers['n'+st] = setTimeout(() => saveMeta(st), 800);
+  }
+  const pi = e.target.closest('.priceIn');
+  if (pi){
+    const st = pi.dataset.stock;
+    meta[st] = meta[st] || {buy:'', exit:'', price:null};
+    const v = parseFloat(pi.value);
+    meta[st].price = (isFinite(v) && v > 0) ? v : null;
+    cacheSave();
+    clearTimeout(saveTimers['p'+st]);
+    saveTimers['p'+st] = setTimeout(() => { saveMeta(st); render(); }, 800);
+  }
+});
+
+/* add trade */
+let kind = 'buy';
+function syncKindUI(){
+  $('kBuy').className = kind==='buy' ? 'on buy' : 'buy';
+  $('kSell').className = kind==='sell' ? 'on sell' : 'sell';
+  $('saveTradeBtn').textContent = kind==='buy' ? 'سجّل الشراء' : 'سجّل البيع';
+}
+function updateHint(){
+  const nm = $('tStock').value.trim(), st = statsByStock[nm];
+  let html = '';
+  if (st && st.qty > 0) html = `عندك <bdi>${nf(st.qty,0)}</bdi> سهم بمتوسط <bdi>${nf(st.avg,3)}</bdi> ج.م.`;
+  if (kind === 'sell' && st && st.qty > 0){
+    const p = parseFloat($('tPrice').value), q = parseFloat($('tQty').value), f = parseFloat($('tFee').value) || 0;
+    if (p > 0 && q > 0){
+      const net = p*q - f - st.avg*q;
+      const pc = st.avg*q > 0 ? net/(st.avg*q) : 0;
+      html += `<br>صافي البيع المتوقع: <span class="${tone(net)}">${signed(net)} (${pct(pc)})</span>`;
+    }
+  }
+  $('tHint').innerHTML = html;
+}
+function openTradeModal(stock, mode){
+  kind = mode || 'buy'; syncKindUI();
+  $('tMsg').innerHTML = ''; $('tPrice').value = ''; $('tFee').value = ''; $('tQty').value = '';
+  $('tDate').value = today();
+  $('tStock').value = stock || '';
+  if (mode === 'sell' && stock && statsByStock[stock]) $('tQty').value = statsByStock[stock].qty;
+  updateHint();
+  $('modalBg').classList.add('show');
+  if (!stock) $('tStock').focus();
+}
+$('kBuy').addEventListener('click', () => { kind='buy'; syncKindUI(); updateHint(); });
+$('kSell').addEventListener('click', () => { kind='sell'; syncKindUI(); updateHint(); });
+$('fab').addEventListener('click', () => openTradeModal('', 'buy'));
+['tStock','tPrice','tQty','tFee'].forEach(id => $(id).addEventListener('input', updateHint));
+$('closeModal').addEventListener('click', () => $('modalBg').classList.remove('show'));
+$('modalBg').addEventListener('click', e => { if (e.target === $('modalBg')) $('modalBg').classList.remove('show'); });
+
+$('saveTradeBtn').addEventListener('click', async () => {
+  const nm = $('tStock').value.trim();
+  const p = parseFloat($('tPrice').value), q = parseFloat($('tQty').value);
+  const f = $('tFee').value.trim() === '' ? 0 : parseFloat($('tFee').value);
+  const dt = $('tDate').value;
+  const bad = m => { $('tMsg').innerHTML = `<div class="msg err">${m}</div>`; };
+  if (!nm) return bad('اكتب اسم السهم أو اختره من القائمة.');
+  if (!dt) return bad('اختر التاريخ.');
+  if (!(p>0) || !(q>0) || !isFinite(f) || f<0) return bad('السعر والكمية لازم يكونوا أرقام أكبر من صفر، والعمولة رقم صحيح.');
+  const t = { id: crypto.randomUUID(), stock: nm, kind, tdate: dt, price: p, qty: q, fee: f };
+  const res = computeStats([...trades, t]);
+  if (res.error) return bad(res.error + '. راجع الكمية.');
+  if (!online) return bad('لا يوجد اتصال بالإنترنت حاليا.');
+  const { error } = await sb.from('trades').insert({ id:t.id, stock:t.stock, kind:t.kind, tdate:t.tdate, price:t.price, qty:t.qty, fee:t.fee });
+  if (error) return bad('حصلت مشكلة أثناء الحفظ. حاول تاني.');
+  trades.push(t); cacheSave(); render();
+  $('tMsg').innerHTML = `<div class="msg ok">تم تسجيل ${kind==='buy'?'شراء':'بيع'} ${esc(nm)}.</div>`;
+  $('tPrice').value = ''; $('tQty').value = ''; $('tFee').value = '';
+  setTimeout(() => $('modalBg').classList.remove('show'), 700);
+});
+
+async function delTrade(id, btn){
+  const rest = trades.filter(t => t.id !== id);
+  if (computeStats(rest).error){ alert('مينفعش تمسح الصفقة دي لأن فيه بيع بعدها معتمد عليها. امسح البيع الأول.'); return; }
+  if (btn.dataset.armed){ 
+    const { error } = await sb.from('trades').delete().eq('id', id);
+    if (!error){ trades = rest; cacheSave(); render(); }
+    return;
+  }
+  btn.dataset.armed = '1'; btn.textContent = 'تأكيد؟';
+  setTimeout(() => { if (btn.isConnected){ delete btn.dataset.armed; btn.textContent = 'حذف'; } }, 3000);
+}
+
+$('addDepBtn').addEventListener('click', async () => {
+  const a = parseFloat($('dAmt').value), dt = $('dDate').value || today();
+  if (!(a > 0)) return;
+  const d = { id: crypto.randomUUID(), ddate: dt, amount: a };
+  const { error } = await sb.from('deposits').insert(d);
+  if (!error){ deposits.push(d); cacheSave(); render(); $('dAmt').value=''; }
+});
+
+async function delDeposit(id){
+  const { error } = await sb.from('deposits').delete().eq('id', id);
+  if (!error){ deposits = deposits.filter(d => d.id !== id); cacheSave(); render(); }
+}
+
+$('exportBtn').addEventListener('click', () => {
+  const data = JSON.stringify({ exportedAt: new Date().toISOString(), trades, deposits, meta }, null, 2);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], {type:'application/json'}));
+  a.download = 'egx-backup-' + today() + '.json';
+  a.click();
+});
+
+/* reports */
+const reports = initReports({ computeStats, dayNum, today, getTrades: () => trades });
+$('reportsBtn').addEventListener('click', () => reports.open());
+
+/* service worker */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
