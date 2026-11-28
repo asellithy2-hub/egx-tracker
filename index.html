@@ -251,12 +251,13 @@ function computeStats(list){
   const order = [...list].sort((a,b)=> a.tdate.localeCompare(b.tdate) || (a.kind===b.kind ? 0 : a.kind==='buy' ? -1 : 1));
   const map = new Map(); let error = null; const sales = {};
   for (const t of order){
-    const s = map.get(t.stock) ?? {stock:t.stock, qty:0, cost:0, avg:0, invested:0, realized:0, fees:0, firstBuy:'', lastSell:'', sells:0, dateWeight:0, holdDays:0, trades:[], sellList:[]};
+    const s = map.get(t.stock) ?? {stock:t.stock, qty:0, cost:0, avg:0, invested:0, realized:0, fees:0, firstBuy:'', lastSell:'', sells:0, dateWeight:0, holdDays:0, holdLots:[], trades:[], sellList:[]};
     s.fees += t.fee;
     s.trades.push(t);
     if (t.kind === 'buy'){
       const c = t.price*t.qty + t.fee; s.cost += c; s.invested += c; s.qty += t.qty;
       s.dateWeight += t.qty * dayNum(t.tdate);
+      s.holdLots.push({date:t.tdate, qty:t.qty});
       if (!s.firstBuy) s.firstBuy = t.tdate;
     } else {
       if (t.qty > s.qty + 1e-9) error = `عملية بيع ${t.stock} بتاريخ ${t.tdate} أكبر من الكمية المملوكة`;
@@ -265,7 +266,15 @@ function computeStats(list){
       const costBasis = avg*q;
       const net = t.price*q - t.fee - costBasis;
       const avgBuyDay = s.qty > 0 ? s.dateWeight/s.qty : dayNum(t.tdate);
-      const holdDays = Math.max(0, Math.round(dayNum(t.tdate) - avgBuyDay));
+      const oldestSoldBuyDate = s.holdLots.length ? s.holdLots[0].date : t.tdate;
+      let holdQty = q;
+      while (holdQty > 1e-9 && s.holdLots.length){
+        const lot = s.holdLots[0];
+        const used = Math.min(holdQty, lot.qty);
+        holdQty -= used; lot.qty -= used;
+        if (lot.qty < 1e-9) s.holdLots.shift();
+      }
+      const holdDays = Math.max(0, Math.round(dayNum(t.tdate) - dayNum(oldestSoldBuyDate)));
       const sale = {id:t.id, qty:q, price:t.price, fee:t.fee, proceeds:t.price*q, cost:costBasis, net, pct: costBasis>0 ? net/costBasis : null, holdDays, date:t.tdate};
       sales[t.id] = sale;
       s.sellList.push(sale);
